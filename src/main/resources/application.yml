@@ -1,0 +1,18 @@
+server:
+  port: 8080
+
+sequence:
+  store:
+    maxEntries: 10000
+  publish:
+    fixedRateMs: 250
+
+spring:
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+logging:
+  level:
+    root: INFO
+

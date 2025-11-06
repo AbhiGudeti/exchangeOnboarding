@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sequence Stream (SSE)</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; margin: 24px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { padding: 8px 12px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+    th { background: #f9fafb; position: sticky; top: 0; }
+    #status { margin-bottom: 12px; }
+    .muted { color: #6b7280; } 
+  </style>
+</head>
+<body>
+  <h1>Sequence Stream</h1>
+  <div id="status" class="muted">Connecting...</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Sequence #</th>
+        <th>Value</th>
+        <th>Timestamp</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <script>
+    const rows = document.getElementById('rows');
+    const statusEl = document.getElementById('status');
+    const MAX_ROWS = 200;
+
+    function connect() {
+      const es = new EventSource('/stream');
+
+      es.addEventListener('open', () => {
+        statusEl.textContent = 'Connected to /stream';
+      });
+
+      es.addEventListener('sequence', (event) => {
+        const data = JSON.parse(event.data);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${data.sequenceNumber}</td><td>${data.value}</td><td>${data.timestamp}</td>`;
+        rows.insertBefore(tr, rows.firstChild);
+        while (rows.children.length > MAX_ROWS) {
+          rows.removeChild(rows.lastChild);
+        }
+      });
+
+      es.addEventListener('error', () => {
+        statusEl.textContent = 'Disconnected. Reconnecting...';
+        es.close();
+        setTimeout(connect, 2000);
+      });
+    }
+
+    connect();
+  </script>
+</body>
+<!-- Minimal demo page for the SSE stream -->
+</html>
+
+
